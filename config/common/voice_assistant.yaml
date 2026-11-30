@@ -232,6 +232,13 @@ script:
     then:
       - wait_until:
           lambda: return App.is_setup_complete() && id(mww).is_ready() && id(satellite1_id).audio_available();
+      - lambda: ESP_LOGI("pal", "gate passed; enabling wake models");
+      # PAL fork: ensure our two wake words are enabled even when Home Assistant
+      # has not (re-)pushed its active wake word configuration (post-reboot gap).
+      # A later HA select change still overrides these via set_configuration.
+      - micro_wake_word.enable_model: hey_pal
+      - micro_wake_word.enable_model: hey_jarvis
+      - lambda: ESP_LOGI("pal", "models enabled; starting engine");
       - if:
           condition:
             lambda: return !id(mww).is_running();

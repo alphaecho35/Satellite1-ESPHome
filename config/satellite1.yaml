@@ -4,7 +4,7 @@ substitutions:
 
   # set this version by GHA at build time
   # PAL fork: local builds report their true version in HA
-  esp32_fw_version: 0.2.2-beta.0.pal4
+  esp32_fw_version: 0.2.2-beta.1.pal5
   xmos_auto_flash_on_boot: "true"
 
 packages:

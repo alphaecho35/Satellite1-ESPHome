@@ -5,7 +5,10 @@ api:
     - script.execute: control_leds
   on_client_disconnected:
     - script.execute: control_leds
-  encryption:   # Uses key set by Home Assistant
+  encryption:
+    # PAL fork: carries the existing HA noise key through custom builds so HA
+    # pairing (entities, assistant, selects) survives every reflash without re-claim.
+    key: !secret noise_psk
 
 button:
   # Restarts Sat1 Device

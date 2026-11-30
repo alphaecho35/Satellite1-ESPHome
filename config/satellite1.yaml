@@ -3,7 +3,8 @@ substitutions:
   project_name: Satellite1
 
   # set this version by GHA at build time
-  esp32_fw_version: dev
+  # PAL fork: local builds report their true version in HA
+  esp32_fw_version: 0.2.2-beta.0.pal1
   xmos_auto_flash_on_boot: "true"
 
 packages:
@@ -52,6 +53,10 @@ improv_ble:
 ota:
   - platform: http_request
     id: ota_http_request
+  # PAL fork: classic ESPHome OTA so rebuilds can be pushed with
+  # `esphome run` over the LAN (password lives in gitignored config/secrets.yaml).
+  - platform: esphome
+    password: !secret sat1_ota_password
 
 update:
   - platform: http_request

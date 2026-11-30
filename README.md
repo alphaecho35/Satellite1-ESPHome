@@ -260,3 +260,34 @@ Checkout out our growing YouTube Channel  - [YouTube.com/@FutureProofHomes](http
 [kicad-url]: https://www.kicad.org/
 [esphome.io]: https://img.shields.io/badge/-ESPHome-000000?style=for-the-badge&logo=esphome&logoColor=white
 [esphome-url]: https://esphome.io/
+
+---
+
+## PAL fork (`pal-fork` branch) — custom "Hey Pal" wake word baked in
+
+Personal fork for the office Satellite1 (`satellite1_d0f90c`, 10.10.10.136).
+Adds a microwakeword.com-trained `hey_pal` microWakeWord model
+(`config/models/hey_pal/hey_pal.json` + `.tflite`, manifest cutoff 0.36) to the
+`micro_wake_word` models list, so "Hey Pal" appears in the wake-word selects
+alongside the built-ins. Wake slot 1 = Hey Pal, slot 2 = Hey Jarvis (fallback).
+Base: tag `v0.2.2-beta.0` (exact firmware the device was running).
+
+Deltas vs upstream (rebase-friendly):
+1. `config/common/voice_assistant.yaml` — one model entry in `micro_wake_word.models`
+   (models stay in the repo; firmware pulls them via raw URL at build time).
+2. `config/common/home_assistant.yaml` — `api.encryption.key: !secret noise_psk`
+   carries the existing HA noise key through custom builds (no re-claim after reflash).
+3. `config/satellite1.yaml` — classic `ota:` platform added next to upstream's
+   `http_request` OTA; `esp32_fw_version` pinned to the fork build.
+4. `scripts/build.sh` — one-command rebuild.
+
+Local secrets (`config/secrets.yaml`, gitignored): `noise_psk` (from HA core
+entry), `sat1_ota_password`. Build: `./scripts/build.sh`, flash:
+`./scripts/build.sh --upload` (classic OTA). Rollback binary banked off-repo:
+`~/backups/sat1-pal/satellite1.beta-v0.2.2-beta.0.ota.bin`
+(md5 6fa431a0dadddcf2b438be001444c5a4 — see vault board
+`projects/voice-interaction.md`).
+
+Rebase cadence: re-check upstream monthly (repo active: XMOS + web UI v2).
+After rebase, rebuild + reflash + re-verify wake-word selects.
+Upstream issue #532 (runtime wake-word install) would retire this fork; re-check it.

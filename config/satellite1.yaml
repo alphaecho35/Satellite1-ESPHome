@@ -4,7 +4,7 @@ substitutions:
 
   # set this version by GHA at build time
   # PAL fork: local builds report their true version in HA
-  esp32_fw_version: 0.2.2-beta.0.pal1
+  esp32_fw_version: 0.2.2-beta.0.pal4
   xmos_auto_flash_on_boot: "true"
 
 packages:
@@ -37,6 +37,26 @@ esphome:
   project:
     name: ${company_name}.${project_name}
     version: ${esp32_fw_version}
+  # PAL fork: HA does not push active wake words after a device reboot on this
+  # ESPHome/HA pairing, leaving wake detection stopped with zero enabled models
+  # until a pipeline is manually triggered. Self-start the engine at boot with
+  # the fleet two-word choice: Hey Pal (slot 1), Hey Jarvis (slot 2 fallback).
+  on_boot:
+    - priority: -200
+      then:
+        # PAL fork instrumentation: trace where the wake-engine startup stalls.
+        - lambda: ESP_LOGI("pal", "boot hook fired; gate setup=%d mww_ready=%d audio=%d", (int)App.is_setup_complete(), (int)id(mww).is_ready(), (int)id(satellite1_id).audio_available());
+        - script.execute: start_micro_wake_word
+  on_loop:
+    # PAL fork instrumentation: periodic heartbeat of the wake-engine gates.
+    - lambda: |
+        static uint32_t last_pal_log = 0;
+        if (millis() - last_pal_log >= 30000) {
+          last_pal_log = millis();
+          ESP_LOGI("pal", "heartbeat setup=%d mww_ready=%d audio=%d mww_running=%d",
+                   (int)App.is_setup_complete(), (int)id(mww).is_ready(),
+                   (int)id(satellite1_id).audio_available(), (int)id(mww).is_running());
+        }
 
 improv_ble:
   authorizer: btn_action

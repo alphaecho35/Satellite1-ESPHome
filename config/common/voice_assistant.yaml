@@ -43,6 +43,10 @@ micro_wake_word:
       id: hey_jarvis
     - model: https://fph-firmware-assets.s3.us-east-1.amazonaws.com/wake-word/okay_nabu.json
       id: okay_nabu
+    # PAL fork: custom "Hey Pal" microWakeWord model (microwakeword.com-trained,
+    # manifest cutoff 0.36; intentionally NOT wired into the sensitivity select below).
+    - model: https://raw.githubusercontent.com/alphaecho35/Satellite1-ESPHome/pal-fork/config/models/hey_pal/hey_pal.json
+      id: hey_pal
     - model: https://fph-firmware-assets.s3.us-east-1.amazonaws.com/wake-word/stop.json
       id: stop
       internal: true
